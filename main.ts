@@ -1,4 +1,4 @@
-﻿// token-radar-01 鈥?the entrypoint.
+// token-radar-01 鈥?the entrypoint.
 //
 // Reads the sealed snapshot (--input, else $MAKEFUN_INPUT_DIR, else /input), prices every pre-token
 // protocol against the trading multiple its own category already pays, and writes the grader's /output:
@@ -73,7 +73,7 @@ function money(value: number): string {
 const inputArg = arg('input', process.env.MAKEFUN_INPUT_DIR ?? '/input');
 const inputFile = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'snapshot.json');
 if (!existsSync(inputFile)) {
-  fail(`no snapshot at ${inputFile}: pass --input <snapshot.json|directory> or mount the sealed input`, 2);
+  fail(`no snapshot at ${inputFile}: pass --input <snapshot.json|directory>, set MAKEFUN_INPUT_DIR, or mount the sealed input`, 2);
 }
 
 const out = outArg();
