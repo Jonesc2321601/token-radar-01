@@ -102,7 +102,7 @@ if (dashboard.length === 0) fail('dashboard/ is empty: the page the judge reads 
 
 const shots = copyFiles(join(HERE, 'screenshots'), join(out, 'screenshots'));
 if (shots.length < 3) {
-  fail(`screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and the whole page`);
+  fail(`screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the ranked board, one row's detail and a filtered board`);
 }
 for (const name of shots) {
   if (!IMAGE_NAME.test(name)) fail(`screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters`);
@@ -117,11 +117,13 @@ writeFileSync(
 // 鈹€鈹€ say what happened 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 
 const top = board[0];
+const last = board[board.length - 1];
 process.stdout.write(
   [
     `token radar: ${snapshot.protocols.length} protocols on ${snapshot.as_of}, ${snapshot.watchlist.length} above the ${money(snapshot.floor_usd)} floor`,
     `token radar: ${radar.candidate_size} pre-token candidates, ${board.length} scored, ${radar.live_size} trading protocols beside them, implied ${money(radar.totals.implied_value_usd)}`,
     top === undefined ? 'token radar: the board is empty' : `token radar: #1 ${top.name} 鈥?${money(top.tvl_usd)} TVL at ${top.implied_multiple.toFixed(2)}x, score ${top.launch_score}`,
+    last === undefined ? 'token radar: no tail row' : `token radar: #${last.rank} ${last.name} closes the board at ${money(last.implied_value_usd)} implied, so rank ${board.length} is the cut a reader should read as "below this, we are guessing"`,
     `token radar: wrote board.json, data.js, dashboard/ (${dashboard.length} files), screenshots/ (${shots.length} images) and dossier.json to ${out}`,
   ].join('\n') + '\n',
 );
