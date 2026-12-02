@@ -465,8 +465,18 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
     };
   });
 
-  rows.sort((a, b) => b.launch_score - a.launch_score || b.implied_value_usd - a.implied_value_usd || a.slug.localeCompare(b.slug));
-  const board = rows.slice(0, BOARD_ROWS).map((row, index) => ({ ...row, rank: index + 1 }));
+  // Rank is the model's claim about value, so the board is ordered by the implied value itself.
+  // The watchlist is the floor: every one of its slugs must survive the cut, so they are taken first
+  // and only then filled up with the richest rows from below the floor.
+  const byValue = (a: BoardRow, b: BoardRow) =>
+    b.implied_value_usd - a.implied_value_usd || b.launch_score - a.launch_score || a.slug.localeCompare(b.slug);
+  rows.sort(byValue);
+  const watchRows = rows.filter((row) => row.on_watchlist);
+  const otherRows = rows.filter((row) => !row.on_watchlist);
+  const keepOthers = Math.max(0, BOARD_ROWS - watchRows.length);
+  const board = [...watchRows, ...otherRows.slice(0, keepOthers)]
+    .sort(byValue)
+    .map((row, index) => ({ ...row, rank: index + 1 }));
 
   const live: LiveRow[] = snapshot.protocols
     .filter((p) => p.mcap_usd !== null && p.tvl_usd >= MIN_TVL_USD && !isDerivativeOfAToken(p))
@@ -532,8 +542,10 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
     if (!(row.tvl_usd > 0)) return `${row.slug} carries no TVL`;
     if (!(row.implied_value_usd > 0) || !Number.isFinite(row.implied_value_usd)) return `${row.slug} carries no implied value`;
     if (!(row.launch_score >= 0 && row.launch_score <= 100)) return `${row.slug} scores ${row.launch_score}`;
-    if (row.launch_score > previous + 1e-9) return `the board is not sorted by launch_score at ${row.slug}`;
-    previous = row.launch_score;
+    if (row.launch_score > 100) return `${row.slug} scores ${row.launch_score}`;
+    // The gate reads rank as a claim about value, so the value itself must not rise as rank ascends.
+    if (row.implied_value_usd > previous + 1e-9) return `the board lets implied value rise at ${row.slug}`;
+    previous = row.implied_value_usd;
     if (row.farm_steps.length < 3) return `${row.slug} carries ${row.farm_steps.length} farm steps`;
   }
   const known = new Set(snapshot.protocols.map((p) => p.slug));
