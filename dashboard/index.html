@@ -1,15 +1,131 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
-<link rel="stylesheet" href="app.css">
-</head>
-<body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
-<script src="../data.js"></script>
-<script src="app.js"></script>
-</body>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Token Radar — pre-token protocols, priced against their own category</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <h1>Token Radar</h1>
+          <p class="tagline">还没有代币的协议，按它自己所属类别已经付出的估值来定价。</p>
+        </div>
+      </div>
+      <div class="stamp">
+        <span id="as-of">—</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span id="model-version">—</span>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="headline numbers"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>估值地图</h2>
+        <p>横轴 TVL（对数），纵轴隐含倍数，气泡大小 = 启动评分。点一个气泡看它的推论。</p>
+      </div>
+      <canvas id="scatter" width="1280" height="460" role="img" aria-label="TVL against implied multiple"></canvas>
+      <p class="legend" id="scatter-legend"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>启动看板</h2>
+        <p id="board-note">按启动评分排序，同分看隐含价值。</p>
+      </div>
+      <div class="controls">
+        <label>
+          搜索
+          <input id="search" type="search" placeholder="协议名 / 类目 / 链" autocomplete="off" />
+        </label>
+        <label>
+          链
+          <select id="chain-filter"><option value="">全部</option></select>
+        </label>
+        <label>
+          类目
+          <select id="category-filter"><option value="">全部</option></select>
+        </label>
+        <button id="reset" type="button">清空筛选</button>
+        <span class="count" id="row-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="board">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">协议</th>
+              <th scope="col">类目</th>
+              <th scope="col" class="num">TVL</th>
+              <th scope="col" class="num">7 日</th>
+              <th scope="col" class="num">倍数</th>
+              <th scope="col" class="num">隐含价值</th>
+              <th scope="col" class="num">评分</th>
+              <th scope="col">推论</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel split">
+      <div>
+        <div class="panel-head">
+          <h2>同类比价</h2>
+          <p>每个类目的中位倍数来自该类别里已经在交易的协议；样本不够就借全市场中位数。</p>
+        </div>
+        <div class="table-wrap tall">
+          <table id="comps">
+            <thead>
+              <tr>
+                <th scope="col">类目</th>
+                <th scope="col" class="num">样本</th>
+                <th scope="col" class="num">中位倍数</th>
+                <th scope="col" class="num">四分位区间</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="panel-head">
+          <h2>已上市参照</h2>
+          <p>同一批数据里已经发了币的协议，按市值排。</p>
+        </div>
+        <div class="table-wrap tall">
+          <table id="live">
+            <thead>
+              <tr>
+                <th scope="col">协议</th>
+                <th scope="col" class="num">TVL</th>
+                <th scope="col" class="num">市值</th>
+                <th scope="col" class="num">倍数</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <aside class="drawer" id="drawer" hidden>
+      <button class="close" id="drawer-close" type="button" aria-label="关闭">×</button>
+      <div id="drawer-body"></div>
+    </aside>
+
+    <footer class="colophon">
+      <span>数据：competition snapshot，离线读取，页面不发任何请求。</span>
+      <span>方法：<code id="method-note">—</code></span>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
