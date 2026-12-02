@@ -204,9 +204,14 @@ function clamp(value: number, low: number, high: number): number {
   return value < low ? low : value > high ? high : value;
 }
 
+/**
+ * Is this name a second token rather than a protocol? A versioned fork (Aave V3), a receipt or a
+ * staking wrapper (Wrapped BTC, staked ETH), or an exchange's own listing of someone else's asset all
+ * look like candidates with no token only because the token is a derivative of one that trades.
+ */
 function isDerivativeOfAToken(protocol: SnapshotProtocol): boolean {
   if (protocol.category !== null && EXCLUDED_CATEGORY.has(protocol.category)) return true;
-  if (/\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/.test(protocol.name)) return true;
+  if (VERSIONED.test(protocol.name)) return true;
   if (DERIVATIVE_WORD.test(protocol.name)) return true;
   if (EXCHANGE_PREFIX.test(protocol.name)) return true;
   return false;
